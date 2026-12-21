@@ -23,7 +23,7 @@ npm run dev
 
 ```bash
 docker build -t hacienda-303-landing .
-docker run --rm -p 8080:80 hacienda-303-landing
+docker run --rm -p 8080:8080 hacienda-303-landing
 ```
 
 La configuración del proveedor, credenciales, direcciones internas y secretos
