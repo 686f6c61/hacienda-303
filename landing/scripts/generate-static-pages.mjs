@@ -1,23 +1,8 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { PAGE_SEO, SITE_URL } from "../src/seo.js";
 
 const distDirectory = new URL("../dist/", import.meta.url);
 const source = await readFile(new URL("index.html", distDirectory), "utf8");
-
-const pages = [
-  {
-    path: "empezar",
-    title: "Cómo empezar con Hacienda 303 · Claude, Codex o Kimi",
-    description:
-      "Clona o descarga Hacienda 303, abre la carpeta con Claude, Codex o Kimi y prepara tu lote de facturas para revisar.",
-  },
-  {
-    path: "tecnica",
-    title: "Cómo funciona Hacienda 303 · Skill, SQLite y agentes",
-    description:
-      "Conoce el flujo técnico de Hacienda 303: inventario, OCR, reglas fiscales, SQLite AEAT, revisión humana y exportación.",
-  },
-];
 
 function replaceAttribute(html, selector, attribute, value) {
   const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -27,8 +12,8 @@ function replaceAttribute(html, selector, attribute, value) {
   return html.replace(pattern, `$1${value}$2`);
 }
 
-for (const page of pages) {
-  const url = `https://hacienda-303.686f6c61.dev/${page.path}`;
+for (const [path, page] of Object.entries(PAGE_SEO)) {
+  const url = path === "/" ? SITE_URL : SITE_URL + path;
   let html = source
     .replace(/<title>[^<]*<\/title>/, `<title>${page.title}</title>`)
     .replace(
@@ -43,7 +28,7 @@ for (const page of pages) {
   html = replaceAttribute(html, 'name="twitter:title"', "content", page.title);
   html = replaceAttribute(html, 'name="twitter:description"', "content", page.description);
 
-  const targetDirectory = join(distDirectory.pathname, page.path);
+  const targetDirectory = new URL(path.slice(1) + (path === "/" ? "" : "/"), distDirectory);
   await mkdir(targetDirectory, { recursive: true });
-  await writeFile(join(targetDirectory, "index.html"), html);
+  await writeFile(new URL("index.html", targetDirectory), html);
 }
