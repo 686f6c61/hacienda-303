@@ -1,4 +1,4 @@
-const SITE_URL = "https://hacienda-303.686f6c61.dev";
+export const SITE_URL = "https://hacienda-303.686f6c61.dev";
 const SOCIAL_IMAGE = `${SITE_URL}/og-hacienda-303.png`;
 
 export const PAGE_SEO = {
